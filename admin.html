@@ -130,6 +130,7 @@
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
         <h2 style="margin:0;">Contabilidad · Registro de Ventas</h2>
         <div class="toolbar">
+          <button type="button" id="btnNewSaleFromTable" class="btn btn-sale btn-sm">+ Registrar venta</button>
           <button type="button" id="btnExportCsv" class="btn btn-outline btn-sm">Exportar Excel / CSV</button>
           <button type="button" id="btnClearSales" class="btn btn-outline btn-sm" style="color:var(--danger);">Limpiar historial</button>
         </div>
@@ -224,6 +225,10 @@
       <button class="modal-close" id="saleClose" aria-label="Cerrar">&times;</button>
       <div class="modal-info">
         <h2 id="saleModalTitle">Registrar Venta</h2>
+        <div class="field" id="saleSelectWrap" style="display:none;">
+          <label for="saleProdSelect">Seleccionar artículo</label>
+          <select id="saleProdSelect"></select>
+        </div>
         <p id="saleProdLabel" style="font-weight:600; color:var(--text);"></p>
         <div class="form-grid">
           <div class="field">
@@ -448,7 +453,14 @@
           return;
         }
 
-        const rows = state.ventas.map((v, idx) => `
+        let sumCant = 0, sumTot = 0, sumDom = 0, sumCosto = 0, sumGan = 0;
+        const rows = state.ventas.map((v, idx) => {
+          sumCant += Number(v.cantidad) || 0;
+          sumTot += Number(v.totalCop) || 0;
+          sumDom += Number(v.domicilioCop) || 0;
+          sumCosto += Number(v.costoTotalCop) || 0;
+          sumGan += Number(v.gananciaCop) || 0;
+          return `
           <tr>
             <td>${escapeHtml(v.fecha)}</td>
             <td><strong>${escapeHtml(v.nombre)}</strong>${v.talla ? ` <small style="color:var(--primary);">(${escapeHtml(v.talla)})</small>` : ""}${v.nota ? `<br><small style="color:var(--text-muted);">${escapeHtml(v.nota)}</small>` : ""}</td>
@@ -458,22 +470,33 @@
             <td style="font-weight:600; color:${v.gananciaCop >= 0 ? "var(--success)" : "var(--danger)"};">${formatCop(v.gananciaCop)}</td>
             <td><button type="button" class="btn btn-outline btn-sm" data-del-sale="${idx}" style="color:var(--danger);">Anular</button></td>
           </tr>
-        `).join("");
+        `;}).join("");
 
         salesWrap.innerHTML = `
           <table class="sales-table">
             <thead>
               <tr>
-                <th>Fecha</th>
+                <th>Fecha y hora</th>
                 <th>Artículo / Nota</th>
                 <th>Cant.</th>
-                <th>Vendido</th>
+                <th>Cobrado</th>
                 <th>Costo Real</th>
                 <th>Ganancia</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
+            <tfoot>
+              <tr style="font-weight:700; background:rgba(172,106,255,0.08);">
+                <td>TOTALES</td>
+                <td>${state.ventas.length} venta(s)${sumDom > 0 ? ` · Domicilios: ${formatCop(sumDom)}` : ""}</td>
+                <td>${sumCant}</td>
+                <td>${formatCop(sumTot)}</td>
+                <td>${formatCop(sumCosto)}</td>
+                <td style="color:${sumGan >= 0 ? "var(--success)" : "var(--danger)"};">${formatCop(sumGan)}</td>
+                <td></td>
+              </tr>
+            </tfoot>
           </table>
         `;
 
@@ -680,7 +703,7 @@
                 <input type="file" accept="image/*" data-action="add-photo" hidden />
               </label>
               <button type="button" class="btn btn-sale btn-sm" data-action="sell" ${Number(prod.stock) <= 0 ? "disabled" : ""}>
-                Registrar venta
+                &#10003; Vendido
               </button>
               <button type="button" class="btn btn-outline btn-sm" data-action="mark-out" style="font-size:0.75rem; color:${Number(prod.stock) <= 0 ? "var(--danger)" : "var(--text-muted)"};">
                 ${Number(prod.stock) <= 0 ? "No disponible" : "Marcar agotado"}
@@ -838,6 +861,8 @@
 
       // Sale Modal
       const saleModal = document.getElementById("saleModal");
+      const saleSelectWrap = document.getElementById("saleSelectWrap");
+      const saleProdSelect = document.getElementById("saleProdSelect");
       const saleProdLabel = document.getElementById("saleProdLabel");
       const salePrecio = document.getElementById("salePrecio");
       const saleCantidad = document.getElementById("saleCantidad");
@@ -863,18 +888,44 @@
         `;
       }
 
-      function openSaleModal(prod) {
+      function applySaleProduct(prod) {
         activeSaleProd = prod;
         saleProdLabel.textContent = `${prod.nombre}${prod.talla ? " (Talla: " + prod.talla + ")" : ""} · Stock: ${prod.stock}`;
         salePrecio.value = Number(prod.precio) || 0;
         saleCantidad.value = "1";
         saleCantidad.max = String(Math.max(1, Number(prod.stock) || 1));
+        updateSalePreview();
+      }
+
+      function openSaleModal(prod) {
+        if (prod) {
+          saleSelectWrap.style.display = "none";
+          applySaleProduct(prod);
+        } else {
+          const avail = state.productos.filter((p) => Number(p.stock) > 0);
+          if (avail.length === 0) {
+            alert("No hay artículos con stock disponible.");
+            return;
+          }
+          saleSelectWrap.style.display = "flex";
+          saleProdSelect.innerHTML = avail
+            .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nombre)}${p.talla ? " (" + escapeHtml(p.talla) + ")" : ""} · Stock: ${p.stock}</option>`)
+            .join("");
+          applySaleProduct(avail[0]);
+        }
         saleNota.value = "";
         saleDomicilio.checked = false;
         updateSalePreview();
         saleModal.classList.add("open");
         document.body.style.overflow = "hidden";
       }
+
+      saleProdSelect.addEventListener("change", () => {
+        const found = state.productos.find((p) => p.id === saleProdSelect.value);
+        if (found) applySaleProduct(found);
+      });
+
+      document.getElementById("btnNewSaleFromTable").addEventListener("click", () => openSaleModal(null));
 
       function closeSaleModal() {
         saleModal.classList.remove("open");
@@ -902,7 +953,9 @@
         const costoTotalCop = m.costoTotalCop * qty;
         const costoCompraCop = m.costoCompraCop * qty;
         const gananciaCop = subtotalCop - costoTotalCop;
-        const fecha = new Date().toISOString().slice(0, 10);
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        const fecha = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
         state.ventas.unshift({
           id: "v-" + Date.now(),
