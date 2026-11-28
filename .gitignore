@@ -1,0 +1,5 @@
+# Carpetas privadas de recibos/etiquetas de compra (no se suben al catálogo)
+Articulos precio/
+Articulos precio2/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Productos</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1 id="storeName">Mi Catálogo</h1>
+        <p id="storeSubtitle">Artículos seleccionados</p>
+      </div>
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">&#128269;</span>
+        <input type="search" id="searchInput" placeholder="Buscar artículo, marca o categoría..." aria-label="Buscar artículos" />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-banner" aria-label="Bienvenida">
+      <div class="hero-glow"></div>
+      <span class="hero-kicker">Colección Importada EE.UU.</span>
+      <h2 class="hero-title">Diseño urbano, tecnología y accesorios <span class="text-gradient">seleccionados</span></h2>
+      <div class="hero-badges">
+        <span>&#10003; Stock real actualizado</span>
+        <span>&#10003; Precios en Colombia</span>
+        <span>&#10003; Atención directa</span>
+      </div>
+    </section>
+
+    <section class="filters-bar" aria-label="Filtros de catálogo">
+      <div class="category-pills" id="categoryPills"></div>
+      <div class="filter-meta">
+        <label class="toggle-label">
+          <input type="checkbox" id="onlyAvailable" />
+          Solo disponibles
+        </label>
+        <span id="resultsCount">0 artículos</span>
+      </div>
+    </section>
+
+    <section class="product-grid" id="productGrid" aria-live="polite"></section>
+    <div class="empty-state" id="emptyState" hidden>
+      No se encontraron artículos con esos filtros.
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container" style="display:flex; justify-content:center; align-items:center; gap:10px;">
+      <span id="footerText">Catálogo estático sin mantenimiento</span>
+      <a href="admin.html" title="Panel privado de administrador" style="color:var(--text-muted); text-decoration:none; opacity:0.45; font-size:0.85rem;">&#128274;</a>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose" aria-label="Cerrar">&times;</button>
+      <div class="modal-img-wrap">
+        <img id="modalImg" src="" alt="" />
+      </div>
+      <div class="modal-info">
+        <span class="card-cat" id="modalCat"></span>
+        <h2 id="modalTitle"></h2>
+        <div id="modalStockBadge"></div>
+        <div class="price" id="modalPrice"></div>
+        <p class="modal-desc" id="modalDesc"></p>
+        <div class="modal-actions" id="modalActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="productos.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = "catalogo_preview_data";
+      const fileData = window.CATALOGO_DATA || {};
+      let data = fileData;
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if ((parsed.version || 1) >= (fileData.version || 1)) {
+            data = parsed;
+          }
+        } catch (e) {
+          console.warn("No se pudo cargar borrador local:", e);
+        }
+      }
+
+      const config = data.config || {};
+      const allProducts = (data.productos || []).filter((p) => p.activo !== false);
+      const categories = ["Todos", ...(data.categorias || [])];
+
+      let activeCategory = "Todos";
+      let searchQuery = "";
+      let onlyAvailable = false;
+
+      const storeNameEl = document.getElementById("storeName");
+      const storeSubtitleEl = document.getElementById("storeSubtitle");
+      const footerTextEl = document.getElementById("footerText");
+      const pillsEl = document.getElementById("categoryPills");
+      const gridEl = document.getElementById("productGrid");
+      const emptyEl = document.getElementById("emptyState");
+      const countEl = document.getElementById("resultsCount");
+      const searchInput = document.getElementById("searchInput");
+      const onlyAvailCheckbox = document.getElementById("onlyAvailable");
+
+      document.title = config.nombreTienda || "Catálogo";
+      storeNameEl.textContent = config.nombreTienda || "Mi Catálogo";
+      storeSubtitleEl.textContent = config.subtitulo || "";
+      footerTextEl.textContent = `${config.nombreTienda || "Catálogo"} · ${allProducts.length} artículos`;
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatPrice(precio) {
+        const num = Number(precio);
+        if (!num || num <= 0) return { text: "Consultar precio", isConsult: true };
+        const moneda = config.moneda || "$";
+        const formatted = num % 1 === 0 ? num.toLocaleString("es-CO") : num.toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return { text: `${moneda}${formatted}`, isConsult: false };
+      }
+
+      function buildWhatsappLink(prod) {
+        const phone = String(config.whatsapp || "").replace(/\D/g, "");
+        if (!phone) return null;
+        const priceInfo = formatPrice(prod.precio);
+        const priceText = priceInfo.isConsult ? "" : ` (${priceInfo.text})`;
+        const msg = `${config.mensajeWhatsapp || "Hola, me interesa este artículo:"} ${prod.nombre}${priceText}`;
+        return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+      }
+
+      function renderPills() {
+        pillsEl.innerHTML = "";
+        categories.forEach((cat) => {
+          const count = cat === "Todos"
+            ? allProducts.length
+            : allProducts.filter((p) => p.categoria === cat).length;
+          if (cat !== "Todos" && count === 0) return;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `pill${activeCategory === cat ? " active" : ""}`;
+          btn.textContent = `${cat} (${count})`;
+          btn.addEventListener("click", () => {
+            activeCategory = cat;
+            renderPills();
+            renderProducts();
+          });
+          pillsEl.appendChild(btn);
+        });
+      }
+
+      function renderProducts() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = allProducts.filter((p) => {
+          if (activeCategory !== "Todos" && p.categoria !== activeCategory) return false;
+          if (onlyAvailable && Number(p.stock) <= 0) return false;
+          if (q) {
+            const hay = `${p.nombre} ${p.categoria} ${p.descripcion || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "artículo" : "artículos"}`;
+        gridEl.innerHTML = "";
+
+        if (filtered.length === 0) {
+          emptyEl.hidden = false;
+          return;
+        }
+        emptyEl.hidden = true;
+
+        filtered.forEach((prod) => {
+          const inStock = Number(prod.stock) > 0;
+          const priceInfo = formatPrice(prod.precio);
+          const card = document.createElement("article");
+          card.className = "card";
+          card.tabIndex = 0;
+          card.innerHTML = `
+            <div class="card-img-wrap">
+              <img src="${encodeURI(prod.imagen)}" alt="${escapeHtml(prod.nombre)}" loading="lazy" />
+              <span class="badge-stock ${inStock ? "badge-available" : "badge-out"}">
+                ${inStock ? (Number(prod.stock) > 1 ? `Disponible (${prod.stock})` : "Disponible") : "Agotado"}
+              </span>
+            </div>
+            <div class="card-body">
+              <span class="card-cat">${escapeHtml(prod.categoria)}</span>
+              <h2 class="card-title">${escapeHtml(prod.nombre)}</h2>
+              <div class="card-footer">
+                <span class="price ${priceInfo.isConsult ? "consult" : ""}">${escapeHtml(priceInfo.text)}</span>
+                <span class="btn btn-outline btn-sm">Ver</span>
+              </div>
+            </div>
+          `;
+          card.addEventListener("click", () => openModal(prod));
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openModal(prod);
+            }
+          });
+          gridEl.appendChild(card);
+        });
+      }
+
+      const modal = document.getElementById("productModal");
+      const modalClose = document.getElementById("modalClose");
+      const modalImg = document.getElementById("modalImg");
+      const modalCat = document.getElementById("modalCat");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalStockBadge = document.getElementById("modalStockBadge");
+      const modalPrice = document.getElementById("modalPrice");
+      const modalDesc = document.getElementById("modalDesc");
+      const modalActions = document.getElementById("modalActions");
+
+      function openModal(prod) {
+        const inStock = Number(prod.stock) > 0;
+        const priceInfo = formatPrice(prod.precio);
+
+        modalImg.src = encodeURI(prod.imagen);
+        modalImg.alt = prod.nombre;
+        modalCat.textContent = prod.categoria;
+        modalTitle.textContent = prod.nombre;
+        modalStockBadge.innerHTML = `<span class="badge-stock ${inStock ? "badge-available" : "badge-out"}" style="position:static;display:inline-block;">${inStock ? `En stock: ${prod.stock}` : "Agotado"}</span>`;
+        modalPrice.textContent = priceInfo.text;
+        modalPrice.className = `price ${priceInfo.isConsult ? "consult" : ""}`;
+        modalDesc.textContent = prod.descripcion || "";
+
+        modalActions.innerHTML = "";
+        const waUrl = buildWhatsappLink(prod);
+        if (waUrl && inStock) {
+          const a = document.createElement("a");
+          a.href = waUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = "btn btn-whatsapp";
+          a.textContent = "Consultar / Pedir por WhatsApp";
+          modalActions.appendChild(a);
+        }
+
+        modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      modalClose.addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
+      });
+
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderProducts();
+      });
+
+      onlyAvailCheckbox.addEventListener("change", (e) => {
+        onlyAvailable = e.target.checked;
+        renderProducts();
+      });
+
+      renderPills();
+      renderProducts();
+    })();
+  </script>
+</body>
+</html>

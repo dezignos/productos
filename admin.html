@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Privado · Inventario, Costos y Contabilidad</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>Panel Privado · Inventario y Contabilidad</h1>
+        <p>Solo para ti · Costos EE.UU., envío, ganancias y registro de ventas</p>
+      </div>
+      <div class="toolbar">
+        <label class="btn btn-outline" for="importFile" style="cursor:pointer;">Cargar productos.js</label>
+        <input type="file" id="importFile" accept=".js,.json" hidden />
+        <a href="index.html" target="_blank" class="btn btn-outline">Ver tienda</a>
+        <button type="button" id="btnCopyCode" class="btn btn-outline">Copiar código</button>
+        <button type="button" id="btnDownload" class="btn btn-outline">Descargar productos.js</button>
+        <button type="button" id="btnPublishLive" class="btn btn-primary">Publicar en vivo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-panel">
+    <div class="banner-notice">
+      <strong>Cálculo automático de costos y ganancias:</strong>
+      El costo total de envío desde EE.UU. (por defecto <strong>$122 USD</strong>) se prorratea automáticamente entre tus artículos
+      según la TRM configurada. Al vender un artículo, pulsa <strong>"Registrar venta"</strong> para descontar inventario y anotar la ganancia real.
+    </div>
+
+    <!-- Estadísticas Financieras -->
+    <section class="stats-row" id="statsRow"></section>
+
+    <!-- Configuración General y Costos de Importación -->
+    <section class="panel-box">
+      <h2>Configuración de Tienda y Costos EE.UU.</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="cfgNombre">Nombre de la tienda</label>
+          <input type="text" id="cfgNombre" />
+        </div>
+        <div class="field">
+          <label for="cfgSubtitulo">Subtítulo</label>
+          <input type="text" id="cfgSubtitulo" />
+        </div>
+        <div class="field">
+          <label for="cfgMoneda">Moneda</label>
+          <input type="text" id="cfgMoneda" />
+        </div>
+        <div class="field">
+          <label for="cfgWhatsapp">WhatsApp (ej. 573001234567)</label>
+          <input type="text" id="cfgWhatsapp" inputmode="tel" placeholder="Opcional" />
+        </div>
+        <div class="field">
+          <label for="cfgTrm">TRM (COP por 1 USD)</label>
+          <input type="number" id="cfgTrm" min="1" step="any" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="cfgEnvioUsd">Envío total EE.UU. → Colombia (USD)</label>
+          <input type="number" id="cfgEnvioUsd" min="0" step="any" inputmode="decimal" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Publicación en vivo (GitHub -> Cloudflare Pages) -->
+    <section class="panel-box" id="ghPanel">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h2 style="margin:0;">Publicación en vivo (GitHub → Cloudflare Pages)</h2>
+        <span id="ghStatus" style="font-size:0.82rem; color:var(--text-muted);">Guardado solo en este dispositivo</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="ghOwner">Usuario GitHub</label>
+          <input type="text" id="ghOwner" placeholder="Ej. tu-usuario" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="ghRepo">Repositorio</label>
+          <input type="text" id="ghRepo" placeholder="Ej. mi-catalogo" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="ghBranch">Rama</label>
+          <input type="text" id="ghBranch" value="main" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="ghPath">Archivo</label>
+          <input type="text" id="ghPath" value="productos.js" autocomplete="off" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="ghToken">Token personal de GitHub (Fine-grained PAT con permiso Contents: Read & Write)</label>
+          <input type="password" id="ghToken" placeholder="github_pat_... (nunca se exporta en productos.js)" autocomplete="off" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Contabilidad / Registro de Ventas -->
+    <section class="panel-box">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0;">Contabilidad · Registro de Ventas</h2>
+        <div class="toolbar">
+          <button type="button" id="btnExportCsv" class="btn btn-outline btn-sm">Exportar Excel / CSV</button>
+          <button type="button" id="btnClearSales" class="btn btn-outline btn-sm" style="color:var(--danger);">Limpiar historial</button>
+        </div>
+      </div>
+      <div class="sales-table-wrap" id="salesWrap"></div>
+    </section>
+
+    <!-- Gestión de Categorías -->
+    <section class="panel-box">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0;">Categorías</h2>
+        <div class="toolbar">
+          <input type="text" id="newCatInput" placeholder="Nueva categoría..." style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-size:0.88rem;" />
+          <button type="button" id="btnAddCat" class="btn btn-outline btn-sm">+ Agregar categoría</button>
+        </div>
+      </div>
+      <div class="cat-chips" id="catChips"></div>
+    </section>
+
+    <!-- Inventario, Costos y Precios -->
+    <section class="panel-box">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+        <h2 style="margin:0;">Artículos, Costos y Ganancias</h2>
+        <div class="toolbar">
+          <input type="search" id="adminSearch" placeholder="Buscar artículo..." style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-size:0.88rem;" />
+          <select id="adminCatFilter" style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-size:0.88rem;"></select>
+          <button type="button" id="btnAddProduct" class="btn btn-primary btn-sm">+ Nuevo artículo</button>
+          <button type="button" id="btnReset" class="btn btn-outline btn-sm" title="Descartar borrador y recargar desde productos.js">Recargar original</button>
+        </div>
+      </div>
+
+      <div class="admin-list" id="adminList"></div>
+    </section>
+  </main>
+
+  <!-- Modal Nuevo Artículo -->
+  <div class="modal-backdrop" id="newProdModal" role="dialog" aria-modal="true" aria-labelledby="newProdTitle">
+    <div class="modal-content" style="grid-template-columns: 1fr; max-width: 520px;">
+      <button class="modal-close" id="newProdClose" aria-label="Cerrar">&times;</button>
+      <div class="modal-info">
+        <h2 id="newProdTitle">Agregar nuevo artículo</h2>
+        <div class="field">
+          <label for="npNombre">Nombre del artículo *</label>
+          <input type="text" id="npNombre" placeholder="Ej. Camiseta Oversize Negra" />
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="npCategoria">Categoría</label>
+            <select id="npCategoria"></select>
+          </div>
+          <div class="field">
+            <label for="npCostoUsd">Costo compra EE.UU. (USD)</label>
+            <input type="number" id="npCostoUsd" min="0" step="any" inputmode="decimal" value="0" />
+          </div>
+          <div class="field">
+            <label for="npPrecio">Precio venta (COP)</label>
+            <input type="number" id="npPrecio" min="0" step="any" inputmode="decimal" value="0" />
+          </div>
+          <div class="field">
+            <label for="npStock">Stock inicial</label>
+            <input type="number" id="npStock" min="0" step="1" inputmode="numeric" value="1" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="npDesc">Descripción</label>
+          <textarea id="npDesc" rows="2" placeholder="Detalles, talla, material..."></textarea>
+        </div>
+        <div class="field">
+          <label>Foto del artículo (subir archivo o escribir ruta)</label>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <label class="btn btn-outline btn-sm" for="npFile" style="cursor:pointer;">Subir foto desde dispositivo</label>
+            <input type="file" id="npFile" accept="image/*" hidden />
+            <span id="npFileStatus" style="font-size:0.8rem; color:var(--text-muted);">Sin archivo seleccionado</span>
+          </div>
+          <input type="text" id="npImagen" placeholder="O escribe ruta/URL (ej. Ropa/foto.jpg)" style="margin-top:6px;" />
+        </div>
+        <div class="modal-actions" style="flex-direction:row; justify-content:flex-end;">
+          <button type="button" id="npCancel" class="btn btn-outline">Cancelar</button>
+          <button type="button" id="npSave" class="btn btn-primary">Agregar artículo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Registrar Venta -->
+  <div class="modal-backdrop" id="saleModal" role="dialog" aria-modal="true" aria-labelledby="saleModalTitle">
+    <div class="modal-content" style="grid-template-columns: 1fr; max-width: 460px;">
+      <button class="modal-close" id="saleClose" aria-label="Cerrar">&times;</button>
+      <div class="modal-info">
+        <h2 id="saleModalTitle">Registrar Venta</h2>
+        <p id="saleProdLabel" style="font-weight:600; color:var(--text);"></p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="salePrecio">Precio final vendido (COP)</label>
+            <input type="number" id="salePrecio" min="0" step="any" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="saleCantidad">Cantidad vendida</label>
+            <input type="number" id="saleCantidad" min="1" step="1" inputmode="numeric" value="1" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="saleNota">Cliente / Método de pago / Nota</label>
+          <input type="text" id="saleNota" placeholder="Ej. Nequi - Juan Pérez" />
+        </div>
+        <div id="salePreviewProfit" class="profit-bar"></div>
+        <div class="modal-actions" style="flex-direction:row; justify-content:flex-end;">
+          <button type="button" id="saleCancel" class="btn btn-outline">Cancelar</button>
+          <button type="button" id="saleConfirm" class="btn btn-sale">Confirmar Venta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="productos.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = "catalogo_preview_data";
+      let state = loadInitialState();
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function normalizeState(raw) {
+        const s = raw || {};
+        s.config = s.config || {};
+        if (s.config.trm == null) s.config.trm = 3500;
+        if (s.config.envioTotalUsd == null) s.config.envioTotalUsd = 122;
+        s.categorias = s.categorias || [];
+        s.productos = (s.productos || []).map((p) => ({
+          ...p,
+          costoUsd: Number(p.costoUsd) || 0,
+          envioManualCop: p.envioManualCop != null && p.envioManualCop !== "" ? Number(p.envioManualCop) : null
+        }));
+        s.ventas = s.ventas || [];
+        return s;
+      }
+
+      function loadInitialState() {
+        const fileData = window.CATALOGO_DATA || {};
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            if ((parsed.version || 1) >= (fileData.version || 1)) {
+              return normalizeState(parsed);
+            }
+          } catch (e) {
+            console.warn("Borrador inválido, cargando productos.js");
+          }
+        }
+        return normalizeState(clone(fileData));
+      }
+
+      function persistDraft() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          alert("El almacenamiento del navegador está lleno. Descarga productos.js para guardar tus cambios.");
+        }
+        renderStats();
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatCop(val) {
+        const moneda = state.config.moneda || "$";
+        return `${moneda}${Math.round(Number(val) || 0).toLocaleString("es-CO")}`;
+      }
+
+      function getShippingPerUnitCop() {
+        const trm = Number(state.config.trm) || 3500;
+        const envioUsd = Number(state.config.envioTotalUsd) || 0;
+        const totalEnvioCop = envioUsd * trm;
+        // Count total units currently in catalog + already sold units (approx original lot size)
+        const stockUnits = state.productos.reduce((acc, p) => acc + Math.max(0, Number(p.stock) || 0), 0);
+        const soldUnits = state.ventas.reduce((acc, v) => acc + Math.max(0, Number(v.cantidad) || 1), 0);
+        const manualCount = state.productos.filter((p) => p.envioManualCop != null).length;
+        const divisor = Math.max(1, (stockUnits + soldUnits) - manualCount);
+        const manualTotal = state.productos.reduce((acc, p) => acc + (p.envioManualCop != null ? Number(p.envioManualCop) : 0), 0);
+        return Math.max(0, (totalEnvioCop - manualTotal) / divisor);
+      }
+
+      function getProductCostMetrics(prod) {
+        const trm = Number(state.config.trm) || 3500;
+        const costoCompraCop = (Number(prod.costoUsd) || 0) * trm;
+        const envioCop = prod.envioManualCop != null ? Number(prod.envioManualCop) : getShippingPerUnitCop();
+        const costoTotalCop = costoCompraCop + envioCop;
+        const precioVenta = Number(prod.precio) || 0;
+        const ganancia = precioVenta - costoTotalCop;
+        const margenPct = costoTotalCop > 0 ? Math.round((ganancia / costoTotalCop) * 100) : 0;
+        return { costoCompraCop, envioCop, costoTotalCop, precioVenta, ganancia, margenPct };
+      }
+
+      function readAndCompressImage(file, maxDim = 1000, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Archivo de imagen inválido."));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL("image/jpeg", quality));
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Config inputs
+      const cfgNombre = document.getElementById("cfgNombre");
+      const cfgSubtitulo = document.getElementById("cfgSubtitulo");
+      const cfgMoneda = document.getElementById("cfgMoneda");
+      const cfgWhatsapp = document.getElementById("cfgWhatsapp");
+      const cfgTrm = document.getElementById("cfgTrm");
+      const cfgEnvioUsd = document.getElementById("cfgEnvioUsd");
+
+      function bindConfig() {
+        cfgNombre.value = state.config.nombreTienda || "";
+        cfgSubtitulo.value = state.config.subtitulo || "";
+        cfgMoneda.value = state.config.moneda || "$";
+        cfgWhatsapp.value = state.config.whatsapp || "";
+        cfgTrm.value = Number(state.config.trm) || 3500;
+        cfgEnvioUsd.value = Number(state.config.envioTotalUsd) || 0;
+
+        [
+          [cfgNombre, "nombreTienda", false],
+          [cfgSubtitulo, "subtitulo", false],
+          [cfgMoneda, "moneda", false],
+          [cfgWhatsapp, "whatsapp", false],
+          [cfgTrm, "trm", true],
+          [cfgEnvioUsd, "envioTotalUsd", true]
+        ].forEach(([el, key, isNum]) => {
+          el.oninput = () => {
+            state.config[key] = isNum ? Math.max(0, Number(el.value) || 0) : el.value;
+            persistDraft();
+            if (isNum) renderList();
+          };
+        });
+      }
+
+      // Stats
+      const statsRow = document.getElementById("statsRow");
+      function renderStats() {
+        const trm = Number(state.config.trm) || 3500;
+        const envioTotalCop = (Number(state.config.envioTotalUsd) || 0) * trm;
+        const compraInvCop = state.productos.reduce((acc, p) => acc + ((Number(p.costoUsd) || 0) * trm * Math.max(0, Number(p.stock) || 0)), 0);
+        const compraVendidosCop = state.ventas.reduce((acc, v) => acc + (Number(v.costoCompraCop) || 0), 0);
+        const inversionTotal = compraInvCop + compraVendidosCop + envioTotalCop;
+
+        const valorVentaInv = state.productos.reduce((acc, p) => acc + (Number(p.precio) || 0) * Math.max(0, Number(p.stock) || 0), 0);
+        const totalVendido = state.ventas.reduce((acc, v) => acc + (Number(v.totalCop) || 0), 0);
+        const gananciaReal = state.ventas.reduce((acc, v) => acc + (Number(v.gananciaCop) || 0), 0);
+        const faltaRecuperar = inversionTotal - totalVendido;
+
+        statsRow.innerHTML = `
+          <div class="stat-card">
+            <span>Inversión Total (Compra + Envío)</span>
+            <strong>${formatCop(inversionTotal)}</strong>
+          </div>
+          <div class="stat-card">
+            <span>Valor Inventario Actual</span>
+            <strong>${formatCop(valorVentaInv)}</strong>
+          </div>
+          <div class="stat-card">
+            <span>Total Vendido (${state.ventas.length} ventas)</span>
+            <strong style="color:var(--primary);">${formatCop(totalVendido)}</strong>
+          </div>
+          <div class="stat-card">
+            <span>Ganancia Neta Real</span>
+            <strong style="color:${gananciaReal >= 0 ? "var(--success)" : "var(--danger)"};">${formatCop(gananciaReal)}</strong>
+          </div>
+          <div class="stat-card">
+            <span>${faltaRecuperar > 0 ? "Falta para recuperar inversión" : "Superávit sobre inversión"}</span>
+            <strong style="color:${faltaRecuperar <= 0 ? "var(--success)" : "var(--warning)"};">${formatCop(Math.abs(faltaRecuperar))}</strong>
+          </div>
+        `;
+      }
+
+      // Sales / Accounting table
+      const salesWrap = document.getElementById("salesWrap");
+      function renderSales() {
+        if (!state.ventas || state.ventas.length === 0) {
+          salesWrap.innerHTML = `<p style="color:var(--text-muted); font-size:0.88rem;">Aún no hay ventas registradas. Usa el botón <strong>"Registrar venta"</strong> en cualquier artículo cuando lo vendas.</p>`;
+          return;
+        }
+
+        const rows = state.ventas.map((v, idx) => `
+          <tr>
+            <td>${escapeHtml(v.fecha)}</td>
+            <td><strong>${escapeHtml(v.nombre)}</strong>${v.nota ? `<br><small style="color:var(--text-muted);">${escapeHtml(v.nota)}</small>` : ""}</td>
+            <td>${v.cantidad}</td>
+            <td>${formatCop(v.totalCop)}</td>
+            <td>${formatCop(v.costoTotalCop)}</td>
+            <td style="font-weight:600; color:${v.gananciaCop >= 0 ? "var(--success)" : "var(--danger)"};">${formatCop(v.gananciaCop)}</td>
+            <td><button type="button" class="btn btn-outline btn-sm" data-del-sale="${idx}" style="color:var(--danger);">Anular</button></td>
+          </tr>
+        `).join("");
+
+        salesWrap.innerHTML = `
+          <table class="sales-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Artículo / Nota</th>
+                <th>Cant.</th>
+                <th>Vendido</th>
+                <th>Costo Real</th>
+                <th>Ganancia</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+
+        salesWrap.querySelectorAll("[data-del-sale]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.delSale);
+            const venta = state.ventas[idx];
+            if (!confirm(`¿Anular la venta de "${venta.nombre}"?`)) return;
+            const prod = state.productos.find((p) => p.id === venta.prodId);
+            if (prod && confirm("¿Devolver las unidades al stock?")) {
+              prod.stock = (Number(prod.stock) || 0) + (Number(venta.cantidad) || 1);
+            }
+            state.ventas.splice(idx, 1);
+            persistDraft();
+            renderSales();
+            renderList();
+          });
+        });
+      }
+
+      document.getElementById("btnClearSales").addEventListener("click", () => {
+        if (state.ventas.length === 0) return;
+        if (!confirm("¿Borrar todo el historial de ventas?")) return;
+        state.ventas = [];
+        persistDraft();
+        renderSales();
+      });
+
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        const headers = ["Fecha", "Articulo", "Cantidad", "Precio_Vendido_COP", "Costo_Real_COP", "Ganancia_COP", "Nota"];
+        const lines = [headers.join(",")];
+        state.ventas.forEach((v) => {
+          const row = [
+            v.fecha,
+            `"${String(v.nombre || "").replace(/"/g, '""')}"`,
+            v.cantidad,
+            Math.round(v.totalCop || 0),
+            Math.round(v.costoTotalCop || 0),
+            Math.round(v.gananciaCop || 0),
+            `"${String(v.nota || "").replace(/"/g, '""')}"`
+          ];
+          lines.push(row.join(","));
+        });
+        const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "contabilidad_ventas.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      // Categories manager
+      const catChips = document.getElementById("catChips");
+      const newCatInput = document.getElementById("newCatInput");
+      const adminCatFilter = document.getElementById("adminCatFilter");
+
+      function renderCategories() {
+        const cats = state.categorias || [];
+        const currentFilter = adminCatFilter.value || "Todas";
+        adminCatFilter.innerHTML = ["Todas", ...cats]
+          .map((c) => `<option value="${escapeHtml(c)}" ${c === currentFilter ? "selected" : ""}>${escapeHtml(c)}</option>`)
+          .join("");
+
+        catChips.innerHTML = "";
+        cats.forEach((cat) => {
+          const count = state.productos.filter((p) => p.categoria === cat).length;
+          const chip = document.createElement("div");
+          chip.className = "cat-chip";
+          chip.innerHTML = `
+            <span>${escapeHtml(cat)} (${count})</span>
+            <button type="button" title="Renombrar categoría" data-act="rename">&#9998;</button>
+            <button type="button" title="Eliminar categoría" data-act="del">&times;</button>
+          `;
+          chip.querySelector('[data-act="rename"]').addEventListener("click", () => {
+            const nuevo = prompt(`Nuevo nombre para "${cat}":`, cat);
+            if (!nuevo || !nuevo.trim() || nuevo.trim() === cat) return;
+            const clean = nuevo.trim();
+            if (state.categorias.includes(clean)) {
+              alert("Esa categoría ya existe.");
+              return;
+            }
+            state.categorias = state.categorias.map((c) => (c === cat ? clean : c));
+            state.productos.forEach((p) => {
+              if (p.categoria === cat) p.categoria = clean;
+            });
+            persistDraft();
+            renderCategories();
+            renderList();
+          });
+          chip.querySelector('[data-act="del"]').addEventListener("click", () => {
+            if (count > 0 && !confirm(`Hay ${count} artículo(s) en "${cat}". ¿Eliminar la categoría?`)) return;
+            state.categorias = state.categorias.filter((c) => c !== cat);
+            persistDraft();
+            renderCategories();
+            renderList();
+          });
+          catChips.appendChild(chip);
+        });
+      }
+
+      document.getElementById("btnAddCat").addEventListener("click", () => {
+        const val = newCatInput.value.trim();
+        if (!val) return;
+        if (!state.categorias.includes(val)) {
+          state.categorias.push(val);
+          persistDraft();
+          renderCategories();
+          renderList();
+        }
+        newCatInput.value = "";
+      });
+
+      // Product list
+      const adminSearch = document.getElementById("adminSearch");
+      const adminList = document.getElementById("adminList");
+
+      function updateProfitBar(barEl, prod) {
+        const m = getProductCostMetrics(prod);
+        const cls = m.ganancia <= 0 ? "profit-bad" : m.margenPct < 20 ? "profit-low" : "profit-good";
+        barEl.innerHTML = `
+          <span>Compra: <strong>${formatCop(m.costoCompraCop)}</strong></span>
+          <span>+ Envío: <strong>${formatCop(m.envioCop)}</strong></span>
+          <span>= Costo Real: <strong>${formatCop(m.costoTotalCop)}</strong></span>
+          <span class="profit-pill ${cls}">Ganancia: ${formatCop(m.ganancia)} (${m.margenPct}%)</span>
+        `;
+      }
+
+      function renderList() {
+        const q = adminSearch.value.trim().toLowerCase();
+        const cat = adminCatFilter.value || "Todas";
+
+        const filtered = state.productos.filter((p) => {
+          if (cat !== "Todas" && p.categoria !== cat) return false;
+          if (q && !`${p.nombre} ${p.descripcion || ""} ${p.categoria}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        adminList.innerHTML = "";
+        if (filtered.length === 0) {
+          adminList.innerHTML = `<div class="empty-state">No hay artículos que coincidan.</div>`;
+          return;
+        }
+
+        filtered.forEach((prod) => {
+          const idx = state.productos.indexOf(prod);
+          const row = document.createElement("div");
+          row.className = "admin-item";
+          const imgSrc = prod.imagen.startsWith("data:") ? prod.imagen : encodeURI(prod.imagen);
+          const catsList = state.categorias.includes(prod.categoria) ? state.categorias : [prod.categoria, ...state.categorias];
+
+          const catOptions = catsList
+            .map((c) => `<option value="${escapeHtml(c)}" ${c === prod.categoria ? "selected" : ""}>${escapeHtml(c)}</option>`)
+            .join("");
+
+          row.innerHTML = `
+            <div style="display:flex; flex-direction:column; gap:6px; align-items:stretch;">
+              <img class="admin-thumb" src="${imgSrc}" alt="${escapeHtml(prod.nombre)}" />
+              <label class="btn btn-outline btn-sm" style="cursor:pointer; text-align:center; font-size:0.75rem;">
+                Cambiar foto
+                <input type="file" accept="image/*" data-action="upload" hidden />
+              </label>
+              <button type="button" class="btn btn-sale btn-sm" data-action="sell" ${Number(prod.stock) <= 0 ? "disabled" : ""}>
+                Registrar venta
+              </button>
+            </div>
+            <div class="admin-fields">
+              <div class="field">
+                <label>Nombre</label>
+                <input type="text" data-field="nombre" value="${escapeHtml(prod.nombre)}" />
+              </div>
+              <div class="field">
+                <label>Categoría</label>
+                <select data-field="categoria">${catOptions}</select>
+              </div>
+              <div class="field">
+                <label>Costo EE.UU. (USD)</label>
+                <input type="number" min="0" step="any" inputmode="decimal" data-field="costoUsd" value="${Number(prod.costoUsd) || 0}" />
+              </div>
+              <div class="field">
+                <label>Precio Venta (${escapeHtml(state.config.moneda || "$")})</label>
+                <input type="number" min="0" step="any" inputmode="decimal" data-field="precio" value="${Number(prod.precio) || 0}" />
+              </div>
+              <div class="field">
+                <label>Envío manual COP (vacío = auto)</label>
+                <input type="number" min="0" step="any" inputmode="decimal" data-field="envioManualCop" placeholder="Auto" value="${prod.envioManualCop != null ? prod.envioManualCop : ""}" />
+              </div>
+              <div class="field">
+                <label>Stock / Inventario</label>
+                <div class="stock-control">
+                  <button type="button" class="btn btn-outline btn-sm" data-action="dec">-</button>
+                  <input type="number" min="0" step="1" inputmode="numeric" data-field="stock" value="${Number(prod.stock) || 0}" />
+                  <button type="button" class="btn btn-outline btn-sm" data-action="inc">+</button>
+                </div>
+              </div>
+              <div class="profit-bar"></div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>Descripción</label>
+                <input type="text" data-field="descripcion" value="${escapeHtml(prod.descripcion || "")}" />
+              </div>
+              <div class="field" style="grid-column: 1 / -1; flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <label class="toggle-label" style="font-size:0.85rem; color:var(--text);">
+                  <input type="checkbox" data-field="activo" ${prod.activo !== false ? "checked" : ""} />
+                  Visible en la tienda
+                </label>
+                <div class="toolbar" style="gap:6px;">
+                  <button type="button" class="btn btn-outline btn-sm" data-action="up" title="Subir posición" ${idx === 0 ? "disabled" : ""}>&#8593;</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-action="down" title="Bajar posición" ${idx === state.productos.length - 1 ? "disabled" : ""}>&#8595;</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-action="dup">Duplicar</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-action="delete" style="color:var(--danger);">Eliminar</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const profitBar = row.querySelector(".profit-bar");
+          updateProfitBar(profitBar, prod);
+
+          row.querySelectorAll("[data-field]").forEach((input) => {
+            const field = input.dataset.field;
+            const handler = () => {
+              if (field === "activo") {
+                prod.activo = input.checked;
+              } else if (field === "envioManualCop") {
+                prod.envioManualCop = input.value === "" ? null : Math.max(0, Number(input.value) || 0);
+              } else if (field === "precio" || field === "stock" || field === "costoUsd") {
+                prod[field] = Math.max(0, Number(input.value) || 0);
+              } else {
+                prod[field] = input.value;
+              }
+              persistDraft();
+              updateProfitBar(profitBar, prod);
+            };
+            input.addEventListener(input.type === "checkbox" || input.tagName === "SELECT" ? "change" : "input", handler);
+          });
+
+          row.querySelector('[data-action="upload"]').addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+              const dataUrl = await readAndCompressImage(file);
+              prod.imagen = dataUrl;
+              row.querySelector(".admin-thumb").src = dataUrl;
+              persistDraft();
+            } catch (err) {
+              alert(err.message);
+            }
+          });
+
+          row.querySelector('[data-action="sell"]').addEventListener("click", () => openSaleModal(prod));
+
+          const stockInput = row.querySelector('input[data-field="stock"]');
+          row.querySelector('[data-action="dec"]').addEventListener("click", () => {
+            prod.stock = Math.max(0, (Number(prod.stock) || 0) - 1);
+            stockInput.value = prod.stock;
+            persistDraft();
+          });
+          row.querySelector('[data-action="inc"]').addEventListener("click", () => {
+            prod.stock = (Number(prod.stock) || 0) + 1;
+            stockInput.value = prod.stock;
+            persistDraft();
+          });
+          row.querySelector('[data-action="up"]').addEventListener("click", () => {
+            if (idx <= 0) return;
+            [state.productos[idx - 1], state.productos[idx]] = [state.productos[idx], state.productos[idx - 1]];
+            persistDraft();
+            renderList();
+          });
+          row.querySelector('[data-action="down"]').addEventListener("click", () => {
+            if (idx >= state.productos.length - 1) return;
+            [state.productos[idx + 1], state.productos[idx]] = [state.productos[idx], state.productos[idx + 1]];
+            persistDraft();
+            renderList();
+          });
+          row.querySelector('[data-action="dup"]').addEventListener("click", () => {
+            const copy = clone(prod);
+            copy.id = "prod-" + Date.now();
+            copy.nombre = `${prod.nombre} (Copia)`;
+            state.productos.splice(idx + 1, 0, copy);
+            persistDraft();
+            renderList();
+          });
+          row.querySelector('[data-action="delete"]').addEventListener("click", () => {
+            if (!confirm(`¿Eliminar "${prod.nombre}" de la lista?`)) return;
+            state.productos = state.productos.filter((item) => item.id !== prod.id);
+            persistDraft();
+            renderCategories();
+            renderList();
+          });
+
+          adminList.appendChild(row);
+        });
+      }
+
+      // Sale Modal
+      const saleModal = document.getElementById("saleModal");
+      const saleProdLabel = document.getElementById("saleProdLabel");
+      const salePrecio = document.getElementById("salePrecio");
+      const saleCantidad = document.getElementById("saleCantidad");
+      const saleNota = document.getElementById("saleNota");
+      const salePreviewProfit = document.getElementById("salePreviewProfit");
+      let activeSaleProd = null;
+
+      function updateSalePreview() {
+        if (!activeSaleProd) return;
+        const m = getProductCostMetrics(activeSaleProd);
+        const qty = Math.max(1, Number(saleCantidad.value) || 1);
+        const totalVendido = (Number(salePrecio.value) || 0) * qty;
+        const costoTotal = m.costoTotalCop * qty;
+        const ganancia = totalVendido - costoTotal;
+        const cls = ganancia >= 0 ? "profit-good" : "profit-bad";
+        salePreviewProfit.innerHTML = `
+          <span>Total vendido: <strong>${formatCop(totalVendido)}</strong></span>
+          <span>Costo real: <strong>${formatCop(costoTotal)}</strong></span>
+          <span class="profit-pill ${cls}">Ganancia neta: ${formatCop(ganancia)}</span>
+        `;
+      }
+
+      function openSaleModal(prod) {
+        activeSaleProd = prod;
+        saleProdLabel.textContent = `${prod.nombre} (Stock actual: ${prod.stock})`;
+        salePrecio.value = Number(prod.precio) || 0;
+        saleCantidad.value = "1";
+        saleCantidad.max = String(Math.max(1, Number(prod.stock) || 1));
+        saleNota.value = "";
+        updateSalePreview();
+        saleModal.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeSaleModal() {
+        saleModal.classList.remove("open");
+        document.body.style.overflow = "";
+        activeSaleProd = null;
+      }
+
+      salePrecio.addEventListener("input", updateSalePreview);
+      saleCantidad.addEventListener("input", updateSalePreview);
+      document.getElementById("saleClose").addEventListener("click", closeSaleModal);
+      document.getElementById("saleCancel").addEventListener("click", closeSaleModal);
+      saleModal.addEventListener("click", (e) => {
+        if (e.target === saleModal) closeSaleModal();
+      });
+
+      document.getElementById("saleConfirm").addEventListener("click", () => {
+        if (!activeSaleProd) return;
+        const qty = Math.max(1, Number(saleCantidad.value) || 1);
+        const unitPrice = Math.max(0, Number(salePrecio.value) || 0);
+        const m = getProductCostMetrics(activeSaleProd);
+        const totalCop = unitPrice * qty;
+        const costoTotalCop = m.costoTotalCop * qty;
+        const costoCompraCop = m.costoCompraCop * qty;
+        const gananciaCop = totalCop - costoTotalCop;
+        const fecha = new Date().toISOString().slice(0, 10);
+
+        state.ventas.unshift({
+          id: "v-" + Date.now(),
+          prodId: activeSaleProd.id,
+          nombre: activeSaleProd.nombre,
+          fecha,
+          cantidad: qty,
+          totalCop,
+          costoCompraCop,
+          costoTotalCop,
+          gananciaCop,
+          nota: saleNota.value.trim()
+        });
+
+        activeSaleProd.stock = Math.max(0, (Number(activeSaleProd.stock) || 0) - qty);
+        persistDraft();
+        renderSales();
+        renderList();
+        closeSaleModal();
+      });
+
+      // New Product Modal
+      const npModal = document.getElementById("newProdModal");
+      const npNombre = document.getElementById("npNombre");
+      const npCategoria = document.getElementById("npCategoria");
+      const npCostoUsd = document.getElementById("npCostoUsd");
+      const npPrecio = document.getElementById("npPrecio");
+      const npStock = document.getElementById("npStock");
+      const npDesc = document.getElementById("npDesc");
+      const npFile = document.getElementById("npFile");
+      const npFileStatus = document.getElementById("npFileStatus");
+      const npImagen = document.getElementById("npImagen");
+      let npUploadedDataUrl = "";
+
+      function openNewProdModal() {
+        npNombre.value = "";
+        npCostoUsd.value = "0";
+        npPrecio.value = "0";
+        npStock.value = "1";
+        npDesc.value = "";
+        npImagen.value = "";
+        npFile.value = "";
+        npUploadedDataUrl = "";
+        npFileStatus.textContent = "Sin archivo seleccionado";
+        npCategoria.innerHTML = (state.categorias || [])
+          .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+          .join("");
+        npModal.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeNewProdModal() {
+        npModal.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      npFile.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        npFileStatus.textContent = "Procesando...";
+        try {
+          npUploadedDataUrl = await readAndCompressImage(file);
+          npFileStatus.textContent = `Foto lista: ${file.name}`;
+        } catch (err) {
+          npFileStatus.textContent = "Error al cargar";
+          alert(err.message);
+        }
+      });
+
+      document.getElementById("btnAddProduct").addEventListener("click", openNewProdModal);
+      document.getElementById("newProdClose").addEventListener("click", closeNewProdModal);
+      document.getElementById("npCancel").addEventListener("click", closeNewProdModal);
+      npModal.addEventListener("click", (e) => {
+        if (e.target === npModal) closeNewProdModal();
+      });
+
+      document.getElementById("npSave").addEventListener("click", () => {
+        const nombre = npNombre.value.trim();
+        if (!nombre) {
+          alert("Escribe un nombre para el artículo.");
+          return;
+        }
+        const imagen = npUploadedDataUrl || npImagen.value.trim();
+        if (!imagen) {
+          alert("Sube una foto o escribe la ruta de la imagen.");
+          return;
+        }
+        state.productos.unshift({
+          id: "prod-" + Date.now(),
+          nombre,
+          categoria: npCategoria.value || state.categorias[0] || "Accesorios",
+          costoUsd: Math.max(0, Number(npCostoUsd.value) || 0),
+          envioManualCop: null,
+          precio: Math.max(0, Number(npPrecio.value) || 0),
+          stock: Math.max(0, Number(npStock.value) || 0),
+          activo: true,
+          descripcion: npDesc.value.trim(),
+          imagen
+        });
+        persistDraft();
+        renderCategories();
+        renderList();
+        closeNewProdModal();
+      });
+
+      // Import productos.js / JSON
+      document.getElementById("importFile").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            let text = String(ev.target.result || "").trim();
+            text = text.replace(/^\s*window\.CATALOGO_DATA\s*=\s*/, "").replace(/;\s*$/, "");
+            const parsed = JSON.parse(text);
+            if (!parsed || !Array.isArray(parsed.productos)) {
+              throw new Error("El archivo no tiene el formato de productos.js");
+            }
+            state = normalizeState(parsed);
+            persistDraft();
+            bindConfig();
+            renderStats();
+            renderSales();
+            renderCategories();
+            renderList();
+            alert(`Se cargaron ${state.productos.length} artículos correctamente.`);
+          } catch (err) {
+            alert("No se pudo cargar el archivo: " + err.message);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        if (!confirm("¿Descartar cambios del borrador y recargar el archivo productos.js original?")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        state = normalizeState(clone(window.CATALOGO_DATA));
+        bindConfig();
+        renderStats();
+        renderSales();
+        renderCategories();
+        renderList();
+      });
+
+      function buildExportCode() {
+        return `window.CATALOGO_DATA = ${JSON.stringify(state, null, 2)};\n`;
+      }
+
+      document.getElementById("btnCopyCode").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(buildExportCode());
+          alert("Código de productos.js copiado al portapapeles.");
+        } catch {
+          alert("No se pudo copiar automáticamente. Usa 'Guardar (Descargar productos.js)'.");
+        }
+      });
+
+      document.getElementById("btnDownload").addEventListener("click", () => {
+        state.version = (Number(state.version) || 1) + 1;
+        persistDraft();
+        const blob = new Blob([buildExportCode()], { type: "application/javascript;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "productos.js";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      // Publicar en vivo vía GitHub Contents API (Cloudflare Pages se actualiza solo en ~20s)
+      const GH_KEY = "catalogo_gh_config";
+      const ghOwner = document.getElementById("ghOwner");
+      const ghRepo = document.getElementById("ghRepo");
+      const ghBranch = document.getElementById("ghBranch");
+      const ghPath = document.getElementById("ghPath");
+      const ghToken = document.getElementById("ghToken");
+      const ghStatus = document.getElementById("ghStatus");
+      const btnPublishLive = document.getElementById("btnPublishLive");
+
+      function loadGhConfig() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(GH_KEY) || "{}");
+          ghOwner.value = saved.owner || "";
+          ghRepo.value = saved.repo || "";
+          ghBranch.value = saved.branch || "main";
+          ghPath.value = saved.path || "productos.js";
+          ghToken.value = saved.token || "";
+        } catch {}
+      }
+
+      function saveGhConfig() {
+        localStorage.setItem(GH_KEY, JSON.stringify({
+          owner: ghOwner.value.trim(),
+          repo: ghRepo.value.trim(),
+          branch: ghBranch.value.trim() || "main",
+          path: ghPath.value.trim() || "productos.js",
+          token: ghToken.value.trim()
+        }));
+      }
+
+      [ghOwner, ghRepo, ghBranch, ghPath, ghToken].forEach((el) => {
+        el.addEventListener("input", saveGhConfig);
+      });
+
+      function toBase64Utf8(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      btnPublishLive.addEventListener("click", async () => {
+        const owner = ghOwner.value.trim();
+        const repo = ghRepo.value.trim();
+        const branch = ghBranch.value.trim() || "main";
+        const path = ghPath.value.trim() || "productos.js";
+        const token = ghToken.value.trim();
+
+        if (!owner || !repo || !token) {
+          document.getElementById("ghPanel").scrollIntoView({ behavior: "smooth" });
+          ghStatus.textContent = "Completa Usuario, Repositorio y Token primero";
+          ghStatus.style.color = "var(--warning)";
+          if (!owner) ghOwner.focus();
+          else if (!repo) ghRepo.focus();
+          else ghToken.focus();
+          return;
+        }
+
+        btnPublishLive.disabled = true;
+        btnPublishLive.textContent = "Publicando...";
+        ghStatus.textContent = "Subiendo a GitHub...";
+        ghStatus.style.color = "var(--text-muted)";
+
+        try {
+          state.version = (Number(state.version) || 1) + 1;
+          persistDraft();
+
+          const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path.split("/").map(encodeURIComponent).join("/")}`;
+          const headers = {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          };
+
+          let sha = undefined;
+          const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            sha = existing.sha;
+          } else if (getRes.status !== 404) {
+            const errBody = await getRes.json().catch(() => ({}));
+            throw new Error(errBody.message || `Error HTTP ${getRes.status}`);
+          }
+
+          const body = {
+            message: `Actualizar catalogo (${new Date().toLocaleString("es-CO")})`,
+            content: toBase64Utf8(buildExportCode()),
+            branch
+          };
+          if (sha) body.sha = sha;
+
+          const putRes = await fetch(apiUrl, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify(body)
+          });
+
+          if (!putRes.ok) {
+            const errBody = await putRes.json().catch(() => ({}));
+            throw new Error(errBody.message || `Error HTTP ${putRes.status}`);
+          }
+
+          ghStatus.textContent = "¡Publicado! Cloudflare Pages actualizará en ~20s";
+          ghStatus.style.color = "var(--success)";
+          alert("¡Cambios publicados en vivo! Cloudflare Pages actualizará tu tienda en ~20 segundos.");
+        } catch (err) {
+          ghStatus.textContent = `Error: ${err.message}`;
+          ghStatus.style.color = "var(--danger)";
+          alert("No se pudo publicar: " + err.message);
+        } finally {
+          btnPublishLive.disabled = false;
+          btnPublishLive.textContent = "Publicar en vivo";
+        }
+      });
+
+      loadGhConfig();
+
+      adminSearch.addEventListener("input", renderList);
+      adminCatFilter.addEventListener("change", renderList);
+
+      bindConfig();
+      renderStats();
+      renderSales();
+      renderCategorySelect = renderCategories;
+      renderCategories();
+      renderList();
+    })();
+  </script>
+</body>
+</html>
