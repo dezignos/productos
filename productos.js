@@ -7,7 +7,9 @@ window.CATALOGO_DATA = {
                    "mensajeWhatsapp":  "Hola, me interesa este artículo:",
                    "trm":  3500,
                    "envioTotalUsd":  122,
-                   "adminPinHash":  "158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab"
+                   "adminPinHash":  "158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab",
+                   "domicilioValor":  10000,
+                   "domicilioZona":  "Zona urbana Medellín / Itagüí"
                },
     "categorias":  [
                        "Ropa",
@@ -22,27 +24,20 @@ window.CATALOGO_DATA = {
     "productos":  [
                       {
                           "id":  "prod-01",
-                          "nombre":  "Camiseta Oversize Forsaken (Frente)",
+                          "nombre":  "Camiseta Oversize Forsaken (Frente y Espalda)",
                           "categoria":  "Ropa",
                           "precio":  85000,
                           "stock":  1,
                           "activo":  true,
-                          "descripcion":  "Camiseta beige estampada estilo hojas con bordado rojo \u0027FORSAKEN\u0027 y cruces en el pecho.",
+                          "descripcion":  "Camiseta beige estampada estilo hojas con bordado rojo \u0027FORSAKEN\u0027 y cruces adelante y atrás.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.55 PM (1).jpeg",
                           "costoUsd":  8.99,
-                          "envioManualCop":  null
-                      },
-                      {
-                          "id":  "prod-02",
-                          "nombre":  "Camiseta Oversize Forsaken (Espalda)",
-                          "categoria":  "Ropa",
-                          "precio":  85000,
-                          "stock":  1,
-                          "activo":  true,
-                          "descripcion":  "Vista trasera de la camiseta beige estampada con diseño de múltiples cruces y texto \u0027FORSAKEN\u0027.",
-                          "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.11.55 PM.jpeg",
-                          "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.55 PM (1).jpeg",
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.11.55 PM.jpeg"
+                                       ],
+                          "talla":  "XL"
                       },
                       {
                           "id":  "prod-03",
@@ -54,7 +49,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Hoodie color crema con estampado de Sonic \u0027Let\u0027s Go!\u0027 y gráficos en ambas mangas.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.52 PM (1).jpeg",
                           "costoUsd":  6.49,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.52 PM (1).jpeg"
+                                       ],
+                          "talla":  "XL (Juvenil)"
                       },
                       {
                           "id":  "prod-04",
@@ -66,7 +65,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Chaqueta universitaria negra con detalles verde neón y parches de Rick and Morty.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.52 PM (2).jpeg",
                           "costoUsd":  14.99,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.52 PM (2).jpeg"
+                                       ],
+                          "talla":  "M/L"
                       },
                       {
                           "id":  "prod-05",
@@ -78,7 +81,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Camiseta blanca Members Only con estampado gótico de cruces negras y detalles rojos.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.52 PM.jpeg",
                           "costoUsd":  9.99,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.52 PM.jpeg"
+                                       ],
+                          "talla":  "L"
                       },
                       {
                           "id":  "prod-06",
@@ -90,7 +97,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Short cómodo de algodón en color gris jaspeado con cordón negro ajustable.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.54 PM (1).jpeg",
                           "costoUsd":  5.5,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.54 PM (1).jpeg"
+                                       ],
+                          "talla":  "L"
                       },
                       {
                           "id":  "prod-07",
@@ -102,7 +113,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Short clásico en color negro con pretina elástica y cordón ajustable.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.54 PM.jpeg",
                           "costoUsd":  5.49,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.54 PM.jpeg"
+                                       ],
+                          "talla":  "L"
                       },
                       {
                           "id":  "prod-08",
@@ -114,7 +129,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Jersey deportivo blanco de malla con número 99 con pedrería y diseño gótico \u0027REBEL\u0027.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.55 PM (2).jpeg",
                           "costoUsd":  14.99,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.55 PM (2).jpeg"
+                                       ],
+                          "talla":  "L"
                       },
                       {
                           "id":  "prod-09",
@@ -126,7 +145,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Jersey sin mangas negro de Star Wars Dark Side / Darth Maul con número 99.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.55 PM.jpeg",
                           "costoUsd":  8.99,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.55 PM.jpeg"
+                                       ],
+                          "talla":  "M/L"
                       },
                       {
                           "id":  "prod-10",
@@ -138,31 +161,28 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Camiseta heavy weight drop shoulder marca SouthPole en color beige, talla XL.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.56 PM (1).jpeg",
                           "costoUsd":  7.99,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.56 PM (1).jpeg"
+                                       ],
+                          "talla":  "XL"
                       },
                       {
                           "id":  "prod-11",
-                          "nombre":  "Sudadera Stitch \u0027Cutie\u0027 Azul",
+                          "nombre":  "Conjunto Disney Stitch Azul (Sudadera + Jogger)",
                           "categoria":  "Ropa",
-                          "precio":  75000,
+                          "precio":  145000,
                           "stock":  1,
                           "activo":  true,
-                          "descripcion":  "Buzo cuello alto con medio cierre en azul claro con estampado oficial de Disney Stitch.",
+                          "descripcion":  "Conjunto completo de 2 piezas: buzo cuello alto medio cierre + pantalón jogger azul claro Stitch.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.56 PM (2).jpeg",
-                          "costoUsd":  7,
-                          "envioManualCop":  null
-                      },
-                      {
-                          "id":  "prod-12",
-                          "nombre":  "Pantalón Jogger Stitch Azul",
-                          "categoria":  "Ropa",
-                          "precio":  70000,
-                          "stock":  1,
-                          "activo":  true,
-                          "descripcion":  "Pantalón jogger azul claro con estampado de Stitch en la pierna (hace juego con sudadera).",
-                          "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.56 PM (3).jpeg",
-                          "costoUsd":  6.99,
-                          "envioManualCop":  null
+                          "costoUsd":  13.99,
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.56 PM (2).jpeg",
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.56 PM (3).jpeg"
+                                       ],
+                          "talla":  "18 (Juvenil)"
                       },
                       {
                           "id":  "prod-13",
@@ -174,7 +194,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Camiseta manga larga color crema con diseño \u0027Don\u0027t Have a Cow, Man\u0027 de Bart Simpson.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.56 PM (4).jpeg",
                           "costoUsd":  3.99,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.56 PM (4).jpeg"
+                                       ],
+                          "talla":  "Juvenil"
                       },
                       {
                           "id":  "prod-14",
@@ -186,31 +210,28 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Camiseta negra con estampado de la tripulación Sombrero de Paja (One Piece).",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.56 PM.jpeg",
                           "costoUsd":  8.99,
-                          "envioManualCop":  null
-                      },
-                      {
-                          "id":  "prod-15",
-                          "nombre":  "Pantalón Jogger Bart Simpson Negro",
-                          "categoria":  "Ropa",
-                          "precio":  60000,
-                          "stock":  1,
-                          "activo":  true,
-                          "descripcion":  "Jogger negro estilo graffiti con estampado de Bart Simpson.",
-                          "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.57 PM (1).jpeg",
-                          "costoUsd":  7.49,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.56 PM.jpeg"
+                                       ],
+                          "talla":  "M/L"
                       },
                       {
                           "id":  "prod-16",
-                          "nombre":  "Sudadera Hoodie Bart Simpson Negra",
+                          "nombre":  "Conjunto Bart Simpson Negro (Hoodie + Jogger)",
                           "categoria":  "Ropa",
-                          "precio":  65000,
+                          "precio":  125000,
                           "stock":  1,
                           "activo":  true,
-                          "descripcion":  "Hoodie negro estilo graffiti con Bart Simpson en patineta (hace juego con el jogger).",
+                          "descripcion":  "Conjunto completo de 2 piezas estilo graffiti negro: hoodie con capota + pantalón jogger Bart Simpson.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.57 PM (2).jpeg",
-                          "costoUsd":  7.5,
-                          "envioManualCop":  null
+                          "costoUsd":  14.99,
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.57 PM (2).jpeg",
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.57 PM (1).jpeg"
+                                       ],
+                          "talla":  "Juvenil"
                       },
                       {
                           "id":  "prod-17",
@@ -222,31 +243,28 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Conjunto de camisilla y short deportivo Chicago 23 en degradado negro y azul turquesa.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.57 PM.jpeg",
                           "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.57 PM.jpeg"
+                                       ],
+                          "talla":  "M/L"
                       },
                       {
                           "id":  "prod-18",
-                          "nombre":  "Camiseta Negra con Franja Geométrica Beige",
+                          "nombre":  "Conjunto Geométrico Beige/Negro (Camiseta + Short)",
                           "categoria":  "Ropa",
-                          "precio":  55000,
+                          "precio":  95000,
                           "stock":  1,
                           "activo":  true,
-                          "descripcion":  "Camiseta negra con bolsillo frontal y franja horizontal en patrón geométrico beige.",
+                          "descripcion":  "Conjunto de 2 piezas: camiseta negra con bolsillo y franja geométrica + short beige a juego.",
                           "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.58 PM (1).jpeg",
                           "costoUsd":  0,
-                          "envioManualCop":  null
-                      },
-                      {
-                          "id":  "prod-19",
-                          "nombre":  "Short Estampado Geométrico Beige",
-                          "categoria":  "Ropa",
-                          "precio":  45000,
-                          "stock":  1,
-                          "activo":  true,
-                          "descripcion":  "Short beige con patrón geométrico y franjas laterales blancas/negras (hace juego con camiseta).",
-                          "imagen":  "Ropa/WhatsApp Image 2026-11-27 at 7.09.58 PM.jpeg",
-                          "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.58 PM (1).jpeg",
+                                           "Ropa/WhatsApp Image 2026-11-27 at 7.09.58 PM.jpeg"
+                                       ],
+                          "talla":  "M/L"
                       },
                       {
                           "id":  "prod-20",
@@ -258,7 +276,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Gafas inteligentes Osawalla con cámara integrada, cable de carga y estuche de tela.",
                           "imagen":  "Electronica/WhatsApp Image 2026-11-27 at 7.08.21 PM.jpeg",
                           "costoUsd":  54.11,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Electronica/WhatsApp Image 2026-11-27 at 7.08.21 PM.jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-21",
@@ -270,7 +292,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Adaptador inalámbrico CarPlay Plug \u0026 Play para vehículo, compatible con USB-A y USB-C.",
                           "imagen":  "Electronica/WhatsApp Image 2026-11-27 at 7.08.22 PM (1).jpeg",
                           "costoUsd":  29.99,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Electronica/WhatsApp Image 2026-11-27 at 7.08.22 PM (1).jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-22",
@@ -282,7 +308,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Pack de 2 cámaras de seguridad 2K para ventana con detección de movimiento por IA.",
                           "imagen":  "Electronica/WhatsApp Image 2026-11-27 at 7.08.22 PM (3).jpeg",
                           "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Electronica/WhatsApp Image 2026-11-27 at 7.08.22 PM (3).jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-23",
@@ -294,31 +324,28 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Dron plegable con cámara HD, control remoto y estuche rígido de transporte.",
                           "imagen":  "Electronica/WhatsApp Image 2026-11-27 at 7.08.22 PM (4).jpeg",
                           "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Electronica/WhatsApp Image 2026-11-27 at 7.08.22 PM (4).jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-24",
-                          "nombre":  "Cámara Solar 4G de Caza y Sendero (Interior)",
+                          "nombre":  "Cámara Solar 4G Hunting \u0026 Trail (Completa)",
                           "categoria":  "Electronica",
                           "precio":  290000,
                           "stock":  1,
                           "activo":  true,
-                          "descripcion":  "Cámara camuflada 4G con panel solar incluido, antena y correa de montaje.",
+                          "descripcion":  "Cámara camuflada 4G con panel solar incluido, antena, correa de montaje y caja original.",
                           "imagen":  "Electronica/WhatsApp Image 2026-11-27 at 7.08.22 PM (5).jpeg",
                           "costoUsd":  54.11,
-                          "envioManualCop":  null
-                      },
-                      {
-                          "id":  "prod-25",
-                          "nombre":  "Cámara Solar 4G Hunting \u0026 Trail (Caja)",
-                          "categoria":  "Electronica",
-                          "precio":  290000,
-                          "stock":  1,
-                          "activo":  true,
-                          "descripcion":  "Cámara de monitoreo exterior 4G alimentada por energía solar 365 días/24 horas.",
-                          "imagen":  "Electronica/WhatsApp Image 2026-11-27 at 7.08.22 PM (6).jpeg",
-                          "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Electronica/WhatsApp Image 2026-11-27 at 7.08.22 PM (5).jpeg",
+                                           "Electronica/WhatsApp Image 2026-11-27 at 7.08.22 PM (6).jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-26",
@@ -330,7 +357,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Bolígrafo multifunción negro con ranura para tarjeta SD, puerto USB, cable y repuestos.",
                           "imagen":  "Electronica/WhatsApp Image 2026-11-27 at 7.08.22 PM.jpeg",
                           "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Electronica/WhatsApp Image 2026-11-27 at 7.08.22 PM.jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-27",
@@ -342,7 +373,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Set Aéropostale Cubic Zirconia dorado: collar multicapa (14\", 16\", 16\") y aretes.",
                           "imagen":  "Joyeria/WhatsApp Image 2026-11-27 at 7.09.59 PM (1).jpeg",
                           "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Joyeria/WhatsApp Image 2026-11-27 at 7.09.59 PM (1).jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-28",
@@ -354,7 +389,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Set en caja de regalo TWELVE con pulsera ajustable de medalla y par de aretes.",
                           "imagen":  "Joyeria/WhatsApp Image 2026-11-27 at 7.09.59 PM.jpeg",
                           "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Joyeria/WhatsApp Image 2026-11-27 at 7.09.59 PM.jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-29",
@@ -366,7 +405,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Set Aéropostale Cubic Zirconia plateado: collar multicapa (15\", 17\", 19\") con cruz y medalla, más aretes.",
                           "imagen":  "Joyeria/WhatsApp Image 2026-11-27 at 7.10.01 PM.jpeg",
                           "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Joyeria/WhatsApp Image 2026-11-27 at 7.10.01 PM.jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-30",
@@ -378,7 +421,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Crema para manchas oscuras LKMC con Arbutina, Vitamina C y Niacinamida (100 ml).",
                           "imagen":  "Belleza y Cuidado Personal/WhatsApp Image 2026-11-27 at 7.08.22 PM (2).jpeg",
                           "costoUsd":  21.64,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Belleza y Cuidado Personal/WhatsApp Image 2026-11-27 at 7.08.22 PM (2).jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-31",
@@ -390,7 +437,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "M�scara recargable (1000 mAh) con 3 modos de luz (Roja, Azul, Amarilla) e infrarrojo para ojeras, bolsas y firmeza.",
                           "imagen":  "Belleza y Cuidado Personal/WhatsApp Image 2026-11-27 at 7.08.23 PM (1).jpeg",
                           "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Belleza y Cuidado Personal/WhatsApp Image 2026-11-27 at 7.08.23 PM (1).jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-32",
@@ -402,7 +453,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Relojes deportivos digitales S-SHOCK resistentes en caja de regalo (detalles rojo y dorado).",
                           "imagen":  "Relojes/WhatsApp Image 2026-11-27 at 7.10.43 PM.jpeg",
                           "costoUsd":  8.99,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Relojes/WhatsApp Image 2026-11-27 at 7.10.43 PM.jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-33",
@@ -414,7 +469,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Minibolso rojo texturizado con estampado de corazones blancos, asa superior y broche dorado.",
                           "imagen":  "Bolsos/WhatsApp Image 2026-11-27 at 7.10.02 PM.jpeg",
                           "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Bolsos/WhatsApp Image 2026-11-27 at 7.10.02 PM.jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-34",
@@ -426,7 +485,11 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Protector y soporte de codo para tendinitis TISMOD (neopreno/poliéster).",
                           "imagen":  "Salud y Deporte/WhatsApp Image 2026-11-27 at 7.08.23 PM.jpeg",
                           "costoUsd":  21.64,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Salud y Deporte/WhatsApp Image 2026-11-27 at 7.08.23 PM.jpeg"
+                                       ],
+                          "talla":  ""
                       },
                       {
                           "id":  "prod-35",
@@ -438,11 +501,15 @@ window.CATALOGO_DATA = {
                           "descripcion":  "Pad adhesivo de silicona azul con 24 ventosas para fijar el teléfono en superficies lisas.",
                           "imagen":  "Accesorios/WhatsApp Image 2026-11-27 at 7.10.03 PM.jpeg",
                           "costoUsd":  0,
-                          "envioManualCop":  null
+                          "envioManualCop":  null,
+                          "imagenes":  [
+                                           "Accesorios/WhatsApp Image 2026-11-27 at 7.10.03 PM.jpeg"
+                                       ],
+                          "talla":  ""
                       }
                   ],
     "ventas":  [
 
                ],
-    "version":  3
+    "version":  4
 };

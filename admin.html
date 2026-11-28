@@ -181,6 +181,10 @@
             <select id="npCategoria"></select>
           </div>
           <div class="field">
+            <label for="npTalla">Talla (ej. S, M, L, XL)</label>
+            <input type="text" id="npTalla" placeholder="Opcional" />
+          </div>
+          <div class="field">
             <label for="npCostoUsd">Costo compra EE.UU. (USD)</label>
             <input type="number" id="npCostoUsd" min="0" step="any" inputmode="decimal" value="0" />
           </div>
@@ -235,6 +239,10 @@
           <label for="saleNota">Cliente / Método de pago / Nota</label>
           <input type="text" id="saleNota" placeholder="Ej. Nequi - Juan Pérez" />
         </div>
+        <label class="toggle-label" style="font-size:0.86rem; color:var(--text);">
+          <input type="checkbox" id="saleDomicilio" />
+          <span id="saleDomicilioLabel">Incluir domicilio zona urbana Medellín / Itagüí (+$10.000)</span>
+        </label>
         <div id="salePreviewProfit" class="profit-bar"></div>
         <div class="modal-actions" style="flex-direction:row; justify-content:flex-end;">
           <button type="button" id="saleCancel" class="btn btn-outline">Cancelar</button>
@@ -443,9 +451,9 @@
         const rows = state.ventas.map((v, idx) => `
           <tr>
             <td>${escapeHtml(v.fecha)}</td>
-            <td><strong>${escapeHtml(v.nombre)}</strong>${v.nota ? `<br><small style="color:var(--text-muted);">${escapeHtml(v.nota)}</small>` : ""}</td>
+            <td><strong>${escapeHtml(v.nombre)}</strong>${v.talla ? ` <small style="color:var(--primary);">(${escapeHtml(v.talla)})</small>` : ""}${v.nota ? `<br><small style="color:var(--text-muted);">${escapeHtml(v.nota)}</small>` : ""}</td>
             <td>${v.cantidad}</td>
-            <td>${formatCop(v.totalCop)}</td>
+            <td>${formatCop(v.totalCop)}${v.domicilioCop ? `<br><small style="color:var(--text-muted);">incl. dom. ${formatCop(v.domicilioCop)}</small>` : ""}</td>
             <td>${formatCop(v.costoTotalCop)}</td>
             <td style="font-weight:600; color:${v.gananciaCop >= 0 ? "var(--success)" : "var(--danger)"};">${formatCop(v.gananciaCop)}</td>
             <td><button type="button" class="btn btn-outline btn-sm" data-del-sale="${idx}" style="color:var(--danger);">Anular</button></td>
@@ -495,25 +503,51 @@
       });
 
       document.getElementById("btnExportCsv").addEventListener("click", () => {
-        const headers = ["Fecha", "Articulo", "Cantidad", "Precio_Vendido_COP", "Costo_Real_COP", "Ganancia_COP", "Nota"];
-        const lines = [headers.join(",")];
+        const headers = [
+          "Fecha",
+          "Articulo",
+          "Talla",
+          "Cantidad",
+          "Precio_Articulo_COP",
+          "Domicilio_Medellin_Itagui_COP",
+          "Total_Cobrado_COP",
+          "Costo_Real_COP",
+          "Ganancia_Neta_COP",
+          "Nota"
+        ];
+        const lines = [headers.join(";")];
+        let sumArt = 0, sumDom = 0, sumTot = 0, sumCosto = 0, sumGan = 0;
+
         state.ventas.forEach((v) => {
+          const dom = Math.round(v.domicilioCop || 0);
+          const tot = Math.round(v.totalCop || 0);
+          const art = Math.round(v.subtotalCop != null ? v.subtotalCop : (tot - dom));
+          const cos = Math.round(v.costoTotalCop || 0);
+          const gan = Math.round(v.gananciaCop || 0);
+          sumArt += art; sumDom += dom; sumTot += tot; sumCosto += cos; sumGan += gan;
+
           const row = [
             v.fecha,
             `"${String(v.nombre || "").replace(/"/g, '""')}"`,
+            `"${String(v.talla || "").replace(/"/g, '""')}"`,
             v.cantidad,
-            Math.round(v.totalCop || 0),
-            Math.round(v.costoTotalCop || 0),
-            Math.round(v.gananciaCop || 0),
+            art,
+            dom,
+            tot,
+            cos,
+            gan,
             `"${String(v.nota || "").replace(/"/g, '""')}"`
           ];
-          lines.push(row.join(","));
+          lines.push(row.join(";"));
         });
+
+        lines.push(["TOTALES", "", "", "", sumArt, sumDom, sumTot, sumCosto, sumGan, ""].join(";"));
+
         const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "contabilidad_ventas.csv";
+        a.download = `contabilidad_${new Date().toISOString().slice(0, 10)}.csv`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -616,22 +650,40 @@
           const idx = state.productos.indexOf(prod);
           const row = document.createElement("div");
           row.className = "admin-item";
-          const imgSrc = prod.imagen.startsWith("data:") ? prod.imagen : encodeURI(prod.imagen);
+          if (!Array.isArray(prod.imagenes) || prod.imagenes.length === 0) {
+            prod.imagenes = prod.imagen ? [prod.imagen] : [];
+          }
+          const mainImg = prod.imagenes[0] || prod.imagen || "";
+          const imgSrc = mainImg.startsWith("data:") ? mainImg : encodeURI(mainImg);
           const catsList = state.categorias.includes(prod.categoria) ? state.categorias : [prod.categoria, ...state.categorias];
 
           const catOptions = catsList
             .map((c) => `<option value="${escapeHtml(c)}" ${c === prod.categoria ? "selected" : ""}>${escapeHtml(c)}</option>`)
             .join("");
 
+          const miniThumbsHtml = prod.imagenes.map((src, imgIdx) => {
+            const u = src.startsWith("data:") ? src : encodeURI(src);
+            return `
+              <div class="admin-mini-thumb" title="Foto ${imgIdx + 1}">
+                <img src="${u}" alt="Foto ${imgIdx + 1}" />
+                ${prod.imagenes.length > 1 ? `<button type="button" data-del-img="${imgIdx}" title="Quitar foto">&times;</button>` : ""}
+              </div>
+            `;
+          }).join("");
+
           row.innerHTML = `
             <div style="display:flex; flex-direction:column; gap:6px; align-items:stretch;">
               <img class="admin-thumb" src="${imgSrc}" alt="${escapeHtml(prod.nombre)}" />
+              <div class="admin-thumbs-row">${miniThumbsHtml}</div>
               <label class="btn btn-outline btn-sm" style="cursor:pointer; text-align:center; font-size:0.75rem;">
-                Cambiar foto
-                <input type="file" accept="image/*" data-action="upload" hidden />
+                + Foto (detrás/otra)
+                <input type="file" accept="image/*" data-action="add-photo" hidden />
               </label>
               <button type="button" class="btn btn-sale btn-sm" data-action="sell" ${Number(prod.stock) <= 0 ? "disabled" : ""}>
                 Registrar venta
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="mark-out" style="font-size:0.75rem; color:${Number(prod.stock) <= 0 ? "var(--danger)" : "var(--text-muted)"};">
+                ${Number(prod.stock) <= 0 ? "No disponible" : "Marcar agotado"}
               </button>
             </div>
             <div class="admin-fields">
@@ -642,6 +694,10 @@
               <div class="field">
                 <label>Categoría</label>
                 <select data-field="categoria">${catOptions}</select>
+              </div>
+              <div class="field">
+                <label>Talla</label>
+                <input type="text" data-field="talla" placeholder="Ej. S, M, L, XL" value="${escapeHtml(prod.talla || "")}" />
               </div>
               <div class="field">
                 <label>Costo EE.UU. (USD)</label>
@@ -704,17 +760,35 @@
             input.addEventListener(input.type === "checkbox" || input.tagName === "SELECT" ? "change" : "input", handler);
           });
 
-          row.querySelector('[data-action="upload"]').addEventListener("change", async (e) => {
+          row.querySelector('[data-action="add-photo"]').addEventListener("change", async (e) => {
             const file = e.target.files[0];
             if (!file) return;
             try {
               const dataUrl = await readAndCompressImage(file);
-              prod.imagen = dataUrl;
-              row.querySelector(".admin-thumb").src = dataUrl;
+              prod.imagenes.push(dataUrl);
+              prod.imagen = prod.imagenes[0];
               persistDraft();
+              renderList();
             } catch (err) {
               alert(err.message);
             }
+          });
+
+          row.querySelectorAll("[data-del-img]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const imgIdx = Number(btn.dataset.delImg);
+              if (prod.imagenes.length <= 1) return;
+              prod.imagenes.splice(imgIdx, 1);
+              prod.imagen = prod.imagenes[0] || "";
+              persistDraft();
+              renderList();
+            });
+          });
+
+          row.querySelector('[data-action="mark-out"]').addEventListener("click", () => {
+            prod.stock = 0;
+            persistDraft();
+            renderList();
           });
 
           row.querySelector('[data-action="sell"]').addEventListener("click", () => openSaleModal(prod));
@@ -768,6 +842,7 @@
       const salePrecio = document.getElementById("salePrecio");
       const saleCantidad = document.getElementById("saleCantidad");
       const saleNota = document.getElementById("saleNota");
+      const saleDomicilio = document.getElementById("saleDomicilio");
       const salePreviewProfit = document.getElementById("salePreviewProfit");
       let activeSaleProd = null;
 
@@ -775,24 +850,27 @@
         if (!activeSaleProd) return;
         const m = getProductCostMetrics(activeSaleProd);
         const qty = Math.max(1, Number(saleCantidad.value) || 1);
-        const totalVendido = (Number(salePrecio.value) || 0) * qty;
+        const subtotal = (Number(salePrecio.value) || 0) * qty;
+        const domicilioCop = saleDomicilio.checked ? (Number(state.config.domicilioValor) || 10000) : 0;
+        const totalCobrado = subtotal + domicilioCop;
         const costoTotal = m.costoTotalCop * qty;
-        const ganancia = totalVendido - costoTotal;
+        const ganancia = subtotal - costoTotal;
         const cls = ganancia >= 0 ? "profit-good" : "profit-bad";
         salePreviewProfit.innerHTML = `
-          <span>Total vendido: <strong>${formatCop(totalVendido)}</strong></span>
+          <span>Total cobrado: <strong>${formatCop(totalCobrado)}</strong></span>
           <span>Costo real: <strong>${formatCop(costoTotal)}</strong></span>
-          <span class="profit-pill ${cls}">Ganancia neta: ${formatCop(ganancia)}</span>
+          <span class="profit-pill ${cls}">Ganancia artículo: ${formatCop(ganancia)}</span>
         `;
       }
 
       function openSaleModal(prod) {
         activeSaleProd = prod;
-        saleProdLabel.textContent = `${prod.nombre} (Stock actual: ${prod.stock})`;
+        saleProdLabel.textContent = `${prod.nombre}${prod.talla ? " (Talla: " + prod.talla + ")" : ""} · Stock: ${prod.stock}`;
         salePrecio.value = Number(prod.precio) || 0;
         saleCantidad.value = "1";
         saleCantidad.max = String(Math.max(1, Number(prod.stock) || 1));
         saleNota.value = "";
+        saleDomicilio.checked = false;
         updateSalePreview();
         saleModal.classList.add("open");
         document.body.style.overflow = "hidden";
@@ -806,6 +884,7 @@
 
       salePrecio.addEventListener("input", updateSalePreview);
       saleCantidad.addEventListener("input", updateSalePreview);
+      saleDomicilio.addEventListener("change", updateSalePreview);
       document.getElementById("saleClose").addEventListener("click", closeSaleModal);
       document.getElementById("saleCancel").addEventListener("click", closeSaleModal);
       saleModal.addEventListener("click", (e) => {
@@ -817,18 +896,23 @@
         const qty = Math.max(1, Number(saleCantidad.value) || 1);
         const unitPrice = Math.max(0, Number(salePrecio.value) || 0);
         const m = getProductCostMetrics(activeSaleProd);
-        const totalCop = unitPrice * qty;
+        const subtotalCop = unitPrice * qty;
+        const domicilioCop = saleDomicilio.checked ? (Number(state.config.domicilioValor) || 10000) : 0;
+        const totalCop = subtotalCop + domicilioCop;
         const costoTotalCop = m.costoTotalCop * qty;
         const costoCompraCop = m.costoCompraCop * qty;
-        const gananciaCop = totalCop - costoTotalCop;
+        const gananciaCop = subtotalCop - costoTotalCop;
         const fecha = new Date().toISOString().slice(0, 10);
 
         state.ventas.unshift({
           id: "v-" + Date.now(),
           prodId: activeSaleProd.id,
           nombre: activeSaleProd.nombre,
+          talla: activeSaleProd.talla || "",
           fecha,
           cantidad: qty,
+          subtotalCop,
+          domicilioCop,
           totalCop,
           costoCompraCop,
           costoTotalCop,
@@ -847,6 +931,7 @@
       const npModal = document.getElementById("newProdModal");
       const npNombre = document.getElementById("npNombre");
       const npCategoria = document.getElementById("npCategoria");
+      const npTalla = document.getElementById("npTalla");
       const npCostoUsd = document.getElementById("npCostoUsd");
       const npPrecio = document.getElementById("npPrecio");
       const npStock = document.getElementById("npStock");
@@ -858,6 +943,7 @@
 
       function openNewProdModal() {
         npNombre.value = "";
+        npTalla.value = "";
         npCostoUsd.value = "0";
         npPrecio.value = "0";
         npStock.value = "1";
@@ -913,13 +999,15 @@
           id: "prod-" + Date.now(),
           nombre,
           categoria: npCategoria.value || state.categorias[0] || "Accesorios",
+          talla: npTalla.value.trim(),
           costoUsd: Math.max(0, Number(npCostoUsd.value) || 0),
           envioManualCop: null,
           precio: Math.max(0, Number(npPrecio.value) || 0),
           stock: Math.max(0, Number(npStock.value) || 0),
           activo: true,
           descripcion: npDesc.value.trim(),
-          imagen
+          imagen,
+          imagenes: [imagen]
         });
         persistDraft();
         renderCategories();
