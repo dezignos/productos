@@ -6,7 +6,8 @@ window.CATALOGO_DATA = {
                    "whatsapp":  "",
                    "mensajeWhatsapp":  "Hola, me interesa este artículo:",
                    "trm":  3500,
-                   "envioTotalUsd":  122
+                   "envioTotalUsd":  122,
+                   "adminPinHash":  "158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab"
                },
     "categorias":  [
                        "Ropa",
@@ -443,5 +444,5 @@ window.CATALOGO_DATA = {
     "ventas":  [
 
                ],
-    "version":  2
+    "version":  3
 };

@@ -7,7 +7,29 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="site-header">
+  <!-- Pantalla de bloqueo privada -->
+  <div id="authGate" style="position:fixed; inset:0; z-index:200; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:20px;">
+    <form id="authForm" class="panel-box" style="width:100%; max-width:380px; display:flex; flex-direction:column; gap:14px; border-color:rgba(172,106,255,0.35);">
+      <div style="text-align:center;">
+        <div style="font-size:2rem; margin-bottom:4px;">&#128274;</div>
+        <h2 style="margin:0;">Acceso Privado</h2>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Ingresa tu clave de administrador</p>
+      </div>
+      <div class="field">
+        <label for="authPin">Clave / PIN</label>
+        <input type="password" id="authPin" placeholder="Ingresa tu clave..." autocomplete="current-password" required style="font-size:16px;" />
+      </div>
+      <label class="toggle-label" style="font-size:0.84rem; color:var(--text-muted);">
+        <input type="checkbox" id="authRemember" checked />
+        Mantener sesión en este dispositivo
+      </label>
+      <p id="authError" style="color:var(--danger); font-size:0.82rem; display:none; margin:0;"></p>
+      <button type="submit" class="btn btn-primary" style="width:100%; min-height:44px;">Entrar al panel</button>
+      <a href="index.html" style="text-align:center; font-size:0.82rem; color:var(--text-muted); text-decoration:none;">&#8592; Volver a la tienda</a>
+    </form>
+  </div>
+
+  <header class="site-header" id="adminHeader" style="display:none;">
     <div class="container header-inner">
       <div class="brand">
         <h1>Panel Privado · Inventario y Contabilidad</h1>
@@ -20,11 +42,12 @@
         <button type="button" id="btnCopyCode" class="btn btn-outline">Copiar código</button>
         <button type="button" id="btnDownload" class="btn btn-outline">Descargar productos.js</button>
         <button type="button" id="btnPublishLive" class="btn btn-primary">Publicar en vivo</button>
+        <button type="button" id="btnLockAdmin" class="btn btn-outline" title="Bloquear panel">&#128274; Salir</button>
       </div>
     </div>
   </header>
 
-  <main class="container admin-panel">
+  <main class="container admin-panel" id="adminMain" style="display:none;">
     <div class="banner-notice">
       <strong>Cálculo automático de costos y ganancias:</strong>
       El costo total de envío desde EE.UU. (por defecto <strong>$122 USD</strong>) se prorratea automáticamente entre tus artículos
@@ -61,6 +84,13 @@
         <div class="field">
           <label for="cfgEnvioUsd">Envío total EE.UU. → Colombia (USD)</label>
           <input type="number" id="cfgEnvioUsd" min="0" step="any" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label for="cfgNewPin">Nueva clave del panel (opcional)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="password" id="cfgNewPin" placeholder="Clave nueva..." style="flex:1;" />
+            <button type="button" id="btnSetPin" class="btn btn-outline btn-sm">Cambiar</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1091,6 +1121,86 @@
       renderCategorySelect = renderCategories;
       renderCategories();
       renderList();
+
+      // Seguridad por clave (SHA-256)
+      const DEFAULT_PIN_HASH = "158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab"; // "2026"
+      const AUTH_SESSION_KEY = "catalogo_admin_unlocked_hash";
+      const authGate = document.getElementById("authGate");
+      const adminHeader = document.getElementById("adminHeader");
+      const adminMain = document.getElementById("adminMain");
+      const authForm = document.getElementById("authForm");
+      const authPin = document.getElementById("authPin");
+      const authRemember = document.getElementById("authRemember");
+      const authError = document.getElementById("authError");
+
+      async function sha256Hex(str) {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        }
+        return str === "2026" ? DEFAULT_PIN_HASH : "plain:" + str;
+      }
+
+      function getActivePinHash() {
+        return state.config.adminPinHash || DEFAULT_PIN_HASH;
+      }
+
+      function unlockPanel() {
+        authGate.style.display = "none";
+        adminHeader.style.display = "";
+        adminMain.style.display = "";
+      }
+
+      function lockPanel() {
+        sessionStorage.removeItem(AUTH_SESSION_KEY);
+        localStorage.removeItem(AUTH_SESSION_KEY);
+        authPin.value = "";
+        authError.style.display = "none";
+        adminHeader.style.display = "none";
+        adminMain.style.display = "none";
+        authGate.style.display = "flex";
+      }
+
+      if (
+        sessionStorage.getItem(AUTH_SESSION_KEY) === getActivePinHash() ||
+        localStorage.getItem(AUTH_SESSION_KEY) === getActivePinHash()
+      ) {
+        unlockPanel();
+      }
+
+      authForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const entered = authPin.value;
+        const enteredHash = await sha256Hex(entered);
+        if (enteredHash === getActivePinHash()) {
+          sessionStorage.setItem(AUTH_SESSION_KEY, enteredHash);
+          if (authRemember.checked) {
+            localStorage.setItem(AUTH_SESSION_KEY, enteredHash);
+          }
+          unlockPanel();
+        } else {
+          authError.textContent = "Clave incorrecta. Intenta de nuevo.";
+          authError.style.display = "block";
+          authPin.select();
+        }
+      });
+
+      document.getElementById("btnLockAdmin").addEventListener("click", lockPanel);
+
+      document.getElementById("btnSetPin").addEventListener("click", async () => {
+        const val = document.getElementById("cfgNewPin").value.trim();
+        if (val.length < 4) {
+          alert("La clave debe tener al menos 4 caracteres.");
+          return;
+        }
+        const newHash = await sha256Hex(val);
+        state.config.adminPinHash = newHash;
+        persistDraft();
+        sessionStorage.setItem(AUTH_SESSION_KEY, newHash);
+        localStorage.setItem(AUTH_SESSION_KEY, newHash);
+        document.getElementById("cfgNewPin").value = "";
+        alert("Clave actualizada. Pulsa 'Publicar en vivo' para que aplique en todos tus dispositivos.");
+      });
     })();
   </script>
 </body>
