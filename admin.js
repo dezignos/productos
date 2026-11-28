@@ -384,13 +384,11 @@
   });
 
   document.getElementById("btnExportCsv").addEventListener("click", () => {
-    const headers = [
-      "Fecha", "Articulo", "Talla", "Cantidad",
-      "Precio_Articulo_COP", "Domicilio_Medellin_Itagui_COP",
-      "Total_Cobrado_COP", "Costo_Real_COP", "Ganancia_Neta_COP", "Nota"
-    ];
-    const lines = [headers.join(";")];
-    let sumArt = 0, sumDom = 0, sumTot = 0, sumCosto = 0, sumGan = 0;
+    const salesRows = [[
+      "Fecha y Hora", "Artículo", "Talla", "Cantidad",
+      "Precio Artículo (COP)", "Domicilio Medellín/Itagüí (COP)",
+      "Total Cobrado (COP)", "Costo Real (COP)", "Ganancia Neta (COP)", "Nota"
+    ]];
 
     state.ventas.forEach((v) => {
       const dom = Math.round(v.domicilioCop || 0);
@@ -398,27 +396,58 @@
       const art = Math.round(v.subtotalCop != null ? v.subtotalCop : (tot - dom));
       const cos = Math.round(v.costoTotalCop || 0);
       const gan = Math.round(v.gananciaCop || 0);
-      sumArt += art; sumDom += dom; sumTot += tot; sumCosto += cos; sumGan += gan;
-
-      lines.push([
-        v.fecha,
-        `"${String(v.nombre || "").replace(/"/g, '""')}"`,
-        `"${String(v.talla || "").replace(/"/g, '""')}"`,
-        v.cantidad, art, dom, tot, cos, gan,
-        `"${String(v.nota || "").replace(/"/g, '""')}"`
-      ].join(";"));
+      salesRows.push([
+        String(v.fecha || ""),
+        String(v.nombre || ""),
+        String(v.talla || ""),
+        Number(v.cantidad) || 0,
+        art, dom, tot, cos, gan,
+        String(v.nota || "")
+      ]);
     });
 
-    lines.push(["TOTALES", "", "", "", sumArt, sumDom, sumTot, sumCosto, sumGan, ""].join(";"));
-    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `contabilidad_${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    if (state.ventas.length > 0) {
+      const lastRow = state.ventas.length + 1;
+      salesRows.push([
+        "TOTALES", "", "",
+        { formula: `SUM(D2:D${lastRow})`, style: 1 },
+        { formula: `SUM(E2:E${lastRow})`, style: 2 },
+        { formula: `SUM(F2:F${lastRow})`, style: 2 },
+        { formula: `SUM(G2:G${lastRow})`, style: 2 },
+        { formula: `SUM(H2:H${lastRow})`, style: 2 },
+        { formula: `SUM(I2:I${lastRow})`, style: 2 },
+        ""
+      ]);
+    }
+
+    const invRows = [[
+      "ID", "Artículo", "Categoría", "Talla", "Stock",
+      "Costo EE.UU. (USD)", "Costo Compra (COP)", "Envío Asignado (COP)",
+      "Costo Real Total (COP)", "Precio Venta (COP)", "Ganancia Estimada (COP)"
+    ]];
+
+    state.productos.forEach((p) => {
+      const m = getProductCostMetrics(p);
+      invRows.push([
+        String(p.id || ""),
+        String(p.nombre || ""),
+        String(p.categoria || ""),
+        String(p.talla || ""),
+        Number(p.stock) || 0,
+        Number(p.costoUsd) || 0,
+        Math.round(m.costoCompraCop),
+        Math.round(m.envioCop),
+        Math.round(m.costoTotalCop),
+        Math.round(m.precioVenta),
+        Math.round(m.ganancia)
+      ]);
+    });
+
+    const filename = `contabilidad_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    window.XlsxExport.download(filename, [
+      { name: "Ventas", rows: salesRows },
+      { name: "Inventario", rows: invRows }
+    ]);
   });
 
   function renderCategories() {
