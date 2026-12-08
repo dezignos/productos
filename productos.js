@@ -1,5 +1,5 @@
 window.CATALOGO_DATA = {
-  "version": 18,
+  "version": 19,
   "config": {
     "nombreTienda": "Mi Catálogo",
     "subtitulo": "Artículos seleccionados · Consulta disponibilidad y precios",
@@ -97,7 +97,7 @@ window.CATALOGO_DATA = {
       "categoria": "Ropa",
       "talla": "L",
       "precio": 40000,
-      "stock": 1,
+      "stock": 0,
       "activo": true,
       "descripcion": "Short clásico en color negro con pretina elástica y cordón ajustable.",
       "imagen": "Ropa/WhatsApp Image 2026-11-27 at 7.09.54 PM.jpeg",
@@ -393,7 +393,7 @@ window.CATALOGO_DATA = {
       "id": "prod-32",
       "nombre": "Relojes Deportivos Digitales S-SHOCK C/U",
       "categoria": "Relojes",
-      "talla": "Dorado",
+      "talla": "Dorado y Rojo",
       "precio": 65000,
       "stock": 1,
       "activo": true,
@@ -450,7 +450,7 @@ window.CATALOGO_DATA = {
 window.ADMIN_VAULT = {
   "alg": "PBKDF2-AES-GCM",
   "iter": 100000,
-  "salt": "dkr2qbyVN2PkgNC9E7qA1g==",
-  "iv": "5qCl+3GBhw4zx+YP",
-  "ct": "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"
+  "salt": "iDzpNw3BfyE+QWr+vnmriw==",
+  "iv": "QTSdazAktRX3HY53",
+  "ct": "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"
 };
