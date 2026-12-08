@@ -1,5 +1,5 @@
 window.CATALOGO_DATA = {
-  "version": 21,
+  "version": 23,
   "config": {
     "nombreTienda": "Mi Catálogo",
     "subtitulo": "Artículos seleccionados · Consulta disponibilidad y precios",
@@ -376,20 +376,6 @@ window.CATALOGO_DATA = {
       ]
     },
     {
-      "id": "prod-1796181477593",
-      "nombre": "Mascara LED Terapia de Luz para Ojos PEDETE (Copia)",
-      "categoria": "Belleza y Cuidado Personal",
-      "talla": "",
-      "precio": 180000,
-      "stock": 0,
-      "activo": true,
-      "descripcion": "M�scara recargable (1000 mAh) con 3 modos de luz (Roja, Azul, Amarilla) e infrarrojo para ojeras, bolsas y firmeza.",
-      "imagen": "Belleza y Cuidado Personal/WhatsApp Image 2026-11-27 at 7.08.23 PM (1).jpeg",
-      "imagenes": [
-        "Belleza y Cuidado Personal/WhatsApp Image 2026-11-27 at 7.08.23 PM (1).jpeg"
-      ]
-    },
-    {
       "id": "prod-1796708157276",
       "nombre": "Mascara LED Terapia de Luz para Ojos PEDETE (Copia) (Copia)",
       "categoria": "Belleza y Cuidado Personal",
@@ -464,7 +450,7 @@ window.CATALOGO_DATA = {
 window.ADMIN_VAULT = {
   "alg": "PBKDF2-AES-GCM",
   "iter": 100000,
-  "salt": "z7xsG9YSxP7sCm9Ml5CgmA==",
-  "iv": "05xjpLGXntw6hegD",
-  "ct": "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"
+  "salt": "0AK0QaD9ICHfynfwkXyqjQ==",
+  "iv": "Uj/07Dx67X5lfU6h",
+  "ct": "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"
 };
